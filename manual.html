@@ -3,19 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <title>Crash Bandicoot XS Rando - Manual Placement</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <h1>Manual Item Placement</h1>
   <p class="hint">Choose what every location gives, the level order and the boss thresholds, then patch.
-    Loading an Archipelago-build ROM fills the page from its table. · <a href="index.html">Randomizer</a></p>
+    · <a href="index.html">Randomizer</a></p>
 
   <div class="controls">
     <div class="row">
-      <label for="romUpload">GBA ROM:</label>
+      <label for="romUpload">Retail Europe GBA ROM:</label>
       <input id="romUpload" type="file" accept=".gba" />
-      <label for="bpsUpload" title="Only needed to use a different patch from the one this site includes">Custom BPS patch (optional):</label>
-      <input id="bpsUpload" type="file" accept=".bps" />
     </div>
     <div id="patchStatus" class="status"></div>
     <button onclick="resetVanilla()">Reset to Vanilla</button>
@@ -44,11 +42,11 @@
     </table>
   </div>
 
-  <script src="data.js"></script>
-  <script src="logic.js"></script>
-  <script src="randomizer.js"></script>
-  <script src="patcher.js"></script>
-  <script src="common.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="logic.js?v=2"></script>
+  <script src="randomizer.js?v=2"></script>
+  <script src="patcher.js?v=2"></script>
+  <script src="common.js?v=2"></script>
   <script>
     const $ = id => document.getElementById(id);
     const itemOptions = ITEM_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join("");
@@ -123,15 +121,7 @@
         "CrashXS_Rando_manual.gba", $("patchStatus"));
     }
 
-    CXSUI.wireRomInputs($("romUpload"), $("bpsUpload"), $("patchStatus"), rom => {
-      try {
-        const t = CXS.readTable(rom);
-        if (!t) return;
-        const order = t.levelOrder.map((v, s) => v > 19 ? s : v); // a slot over 19 shows its own level
-        setLayout(t.bossCrystals, order, l => t.rewards[l.id] <= 13 ? t.rewards[l.id] : 0);
-        CXSUI.setStatus($("checkStatus"), "Loaded the layout from the ROM's table (" + (t.solo ? "solo" : "Archipelago") + " mode).", "ok");
-      } catch (e) { CXSUI.setStatus($("checkStatus"), e.message, "err"); }
-    });
+    CXSUI.wireRomInput($("romUpload"), $("patchStatus"));
 
     resetVanilla();
   </script>

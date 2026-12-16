@@ -8,10 +8,9 @@ A browser-only randomizer for Crash Bandicoot XS (Crash Bandicoot: The Huge Adve
 
 A **retail Europe ROM** (CRC32 `CCFD654F`, SHA-1 `bdd061e1b5187c0528928ec0ddb6886b1de16970`).
 
-The site includes the decomp's patch, `crashbandicootxs_archipelago.bps`. It holds only the Archipelago changes,
-relative to the retail ROM. The page applies it first, which gives the Archipelago build (CRC32 `6E94CA29`), and
-then writes the seed. An Archipelago build you made yourself with `make` on the `archipelago` branch also works,
-and is used as it is.
+The site stores the decomp's patch, `crashbandicootxs_archipelago.bps`, which holds only the Archipelago changes
+relative to the retail ROM. The page always applies it first, which gives the Archipelago build (CRC32 `6E94CA29`
+for the current patch), and then writes the seed. There is no patch to upload, and the page accepts no other ROM.
 
 Other regions aren't supported: the patch only takes the Europe ROM.
 
@@ -20,7 +19,8 @@ Other regions aren't supported: the patch only takes the Europe ROM.
 The patch comes from the decomp's `archipelago` branch (`dist/crashbandicootxs_archipelago.bps`, made from commit
 `c75e2480`). After the decomp changes, copy the new patch over `crashbandicootxs_archipelago.bps`. The randomizer finds
 the `CXSAPCFG` table by searching for it, so a new build needs no other change, unless the table's version changes.
-Update `AP_BUILD_CRC32` in `patcher.js` if you want the page to name the new build.
+When you change any `.js` or `.css` file, raise the `?v=` number on its links in `index.html` and `manual.html`,
+so browsers don't mix a cached old file with new ones.
 
 ## How it works
 
@@ -50,7 +50,7 @@ Outputs: the spoiler log, the **Way of the Bandicoot** (the fewest items needed 
 the patched ROM, and an `ap_config` JSON. The decomp's `tools/ap_config.py --json` and `tools/ApEditor` read the same JSON.
 
 `manual.html` lets you place every item by hand, set the level order and the thresholds, and check the layout
-against the logic. Loading an Archipelago-build ROM fills the page from its table.
+against the logic.
 
 ## Logic
 
@@ -90,7 +90,7 @@ Turn them off for harder seeds that may need tricks. The goal is Neo Cortex, and
 | `logic.js` | the progression model and the sphere sweep |
 | `randomizer.js` | seeded RNG, level order, thresholds, assumed fill, spoiler, playthrough |
 | `patcher.js` | `CXSAPCFG` table, CRC32, BPS patcher |
-| `common.js` | ROM and BPS loading for both pages |
+| `common.js` | ROM loading and patching for both pages |
 | `crashbandicootxs_archipelago.bps` | the decomp's patch: retail Europe → Archipelago build |
 | `tests/run-tests.js` | `node tests/run-tests.js [patch.bps source target]` |
 

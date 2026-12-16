@@ -11,8 +11,9 @@
 //   T + 0x10  levelOrder[20]
 //   T + 0x24  rewards[264]          item id per location id (solo mode)
 //
-// A retail (Europe) ROM is turned into the Archipelago build first with
-// the decomp's BPS delta (dist/crashbandicootxs_archipelago.bps).
+// The user gives the retail Europe ROM. It is always turned into the
+// Archipelago build first with the decomp's BPS delta, stored on the site
+// as crashbandicootxs_archipelago.bps (dist/ in the decomp).
 // ------------------------------------------------------------
 
 (function (g) {
@@ -23,8 +24,6 @@
   const FLAG_SOLO = 0x01;
 
   const RETAIL_EU_CRC32 = 0xCCFD654F;
-  const AP_BUILD_CRC32 = 0x6E94CA29; // the build the decomp docs were written from
-  const ROM_SIZE = 0x800000;
   const BPS_URL = "crashbandicootxs_archipelago.bps";
 
   // ---------- CRC32 ----------
@@ -167,7 +166,7 @@
   // ---------- turning an uploaded ROM into the base ----------
   async function fetchBundledBps() {
     try {
-      const r = await fetch(BPS_URL);
+      const r = await fetch(BPS_URL, { cache: "no-cache" }); // revalidate: the patch changes when the decomp does
       if (!r.ok) return null;
       return new Uint8Array(await r.arrayBuffer());
     } catch (e) {
@@ -175,31 +174,22 @@
     }
   }
 
+  // The retail Europe ROM -> the Archipelago build, with the patch stored on the site.
   // Returns { rom, description }. Throws with a message for the user.
-  async function prepareBaseRom(rom, userBps) {
-    if (findTable(rom) >= 0) {
-      const crc = crc32(rom);
-      return {
-        rom: rom.slice(),
-        description: "Archipelago build of the decomp (CRC32 " + hex32(crc) + (crc === AP_BUILD_CRC32 ? ", the documented build" : "") + ").",
-      };
-    }
+  async function prepareBaseRom(rom) {
     const crc = crc32(rom);
-    if (crc === RETAIL_EU_CRC32) {
-      const bps = userBps || await fetchBundledBps();
-      if (!bps) {
-        throw new Error("This is the retail Europe ROM, but the site's Archipelago patch (" + BPS_URL + ") " +
-          "could not be loaded. Serve the site over HTTP, or load the patch in the Custom BPS box.");
-      }
-      const out = applyBps(rom, bps);
-      if (findTable(out) < 0) throw new Error("The BPS patch applied but the result has no CXSAPCFG table.");
-      return { rom: out, description: "Retail Europe ROM, patched into the Archipelago build (" + (userBps ? "custom" : "included") + " BPS)." };
+    if (crc !== RETAIL_EU_CRC32) {
+      throw new Error("Unrecognised ROM (" + rom.length + " bytes, CRC32 " + hex32(crc) + "). " +
+        "Use the retail Europe ROM (CRC32 " + hex32(RETAIL_EU_CRC32) + ").");
     }
-    if (rom.length !== ROM_SIZE) {
-      throw new Error("Unrecognised ROM (" + rom.length + " bytes, CRC32 " + hex32(crc) + "). Expected 8 MiB.");
+    const bps = await fetchBundledBps();
+    if (!bps) {
+      throw new Error("The site's Archipelago patch (" + BPS_URL + ") could not be loaded. " +
+        "If you're running the site locally, serve it over HTTP.");
     }
-    throw new Error("Unrecognised ROM (CRC32 " + hex32(crc) + "). Use the decomp's Archipelago build, " +
-      "or the retail Europe ROM (CRC32 " + hex32(RETAIL_EU_CRC32) + ") with the BPS patch.");
+    const out = applyBps(rom, bps);
+    if (findTable(out) < 0) throw new Error("The patch applied, but the result has no CXSAPCFG table.");
+    return { rom: out, description: "Patched the retail Europe ROM into the Archipelago build (CRC32 " + hex32(crc32(out)) + ")." };
   }
 
   function download(bytes, filename, type = "application/octet-stream") {
@@ -216,6 +206,6 @@
 
   g.CXS = Object.assign(g.CXS || {}, {
     crc32, hex32, applyBps, findTable, readTable, writeTable, toApConfigJson, prepareBaseRom, download,
-    RETAIL_EU_CRC32, AP_BUILD_CRC32,
+    RETAIL_EU_CRC32,
   });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <title>Crash Bandicoot XS - Randomizer</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 
 <body>
   <h1>Crash Bandicoot XS - Randomizer</h1>
-  <p class="hint">Needs the Archipelago build of the
+  <p class="hint">Needs a retail <b>Europe</b> ROM. The site patches it with the Archipelago changes from the
     <a href="https://github.com/CDRomatron/CrashBandicootXS-decomp/tree/archipelago">Crash Bandicoot XS decomp</a>,
-    or a retail <b>Europe</b> ROM, which this site patches into the Archipelago build itself. Everything runs in your browser. ·
+    then writes the seed. Everything runs in your browser. ·
     <a href="manual.html">Manual placement</a></p>
 
   <div class="controls">
@@ -73,10 +73,8 @@
   <div class="controls">
     <h2>Patch</h2>
     <div class="row">
-      <label for="romUpload">GBA ROM:</label>
+      <label for="romUpload">Retail Europe GBA ROM:</label>
       <input id="romUpload" type="file" accept=".gba" />
-      <label for="bpsUpload" title="Only needed to use a different patch from the one this site includes">Custom BPS patch (optional):</label>
-      <input id="bpsUpload" type="file" accept=".bps" />
     </div>
     <button id="btnPatch" onclick="patchRom()" disabled>Patch ROM</button>
     <div id="patchStatus" class="status"></div>
@@ -93,11 +91,11 @@
     <pre id="wayOutput" class="output-box"></pre>
   </div>
 
-  <script src="data.js"></script>
-  <script src="logic.js"></script>
-  <script src="randomizer.js"></script>
-  <script src="patcher.js"></script>
-  <script src="common.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="logic.js?v=2"></script>
+  <script src="randomizer.js?v=2"></script>
+  <script src="patcher.js?v=2"></script>
+  <script src="common.js?v=2"></script>
   <script>
     const $ = id => document.getElementById(id);
     let lastResult = null;
@@ -163,7 +161,7 @@
       CXSUI.patchAndDownload(seedConfig(), "CrashXS_Rando_" + safeSeed() + ".gba", $("patchStatus"));
     }
 
-    CXSUI.wireRomInputs($("romUpload"), $("bpsUpload"), $("patchStatus"));
+    CXSUI.wireRomInput($("romUpload"), $("patchStatus"));
   </script>
 </body>
 </html>
