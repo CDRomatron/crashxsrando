@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crash Bandicoot XS - Randomizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <h1>Crash Bandicoot XS - Randomizer</h1>
+  <p class="hint">Needs the Archipelago build of the
+    <a href="https://github.com/CDRomatron/CrashBandicootXS-decomp/tree/archipelago">Crash Bandicoot XS decomp</a>,
+    or a retail <b>Europe</b> ROM with the decomp's BPS patch. Everything runs in your browser. ·
+    <a href="manual.html">Manual placement</a></p>
+
+  <div class="controls">
+    <h2>Gameplay</h2>
+    <div class="row">
+      <label for="optSeed">Seed:</label>
+      <input id="optSeed" type="text" placeholder="(blank = random)" style="width:140px;" />
+
+      <label for="optItems">Items:</label>
+      <select id="optItems">
+        <option value="full">Full shuffle</option>
+        <option value="vanillaPowers">Bosses keep their powers</option>
+        <option value="vanilla">Vanilla (no item shuffle)</option>
+      </select>
+
+      <label for="optKeepGems">Coloured gems in place:</label>
+      <input id="optKeepGems" type="checkbox" />
+    </div>
+    <div class="row">
+      <label for="optLevelOrder">Level order:</label>
+      <select id="optLevelOrder">
+        <option value="vanilla">Vanilla</option>
+        <option value="withinWorld">Shuffle within worlds</option>
+        <option value="full">Shuffle all 20 levels</option>
+      </select>
+
+      <label for="optBoss">Boss crystals:</label>
+      <select id="optBoss">
+        <option value="vanilla">Vanilla (5 / 10 / 15 / 20)</option>
+        <option value="random">Random</option>
+        <option value="custom">Custom</option>
+      </select>
+      <span id="customBoss" style="display:none;">
+        <input id="boss0" type="number" min="0" max="20" value="5" title="Dingodile" />
+        <input id="boss1" type="number" min="0" max="20" value="10" title="N. Gin" />
+        <input id="boss2" type="number" min="0" max="20" value="15" title="Tiny" />
+        <input id="boss3" type="number" min="0" max="20" value="20" title="Neo Cortex" />
+      </span>
+    </div>
+
+    <h2>Logic</h2>
+    <div class="row">
+      <label><input id="optWorldPowers" type="checkbox" checked /> Levels need their world's powers</label>
+      <label><input id="optRelicTurbo" type="checkbox" checked /> Relics need Turbo Run</label>
+      <label><input id="optCrateGemPath" type="checkbox" checked /> Crate gems in gem-path levels need the gem</label>
+    </div>
+    <p class="hint">Turn these off for harder seeds that may need tricks. Goal: beat Neo Cortex.
+      Every location is reachable in every seed.</p>
+  </div>
+
+  <div>
+    <button onclick="generateSeed()">Generate Seed</button>
+    <button onclick="toggle('spoilerLogContainer')">Toggle Spoiler Log</button>
+    <button onclick="toggle('wayContainer')">Toggle Way of the Bandicoot</button>
+    <button id="btnSpoiler" onclick="downloadSpoiler()" disabled>Download Spoiler</button>
+    <button id="btnJson" onclick="downloadJson()" disabled>Download ap_config JSON</button>
+  </div>
+  <div id="status" class="status"></div>
+
+  <div class="controls">
+    <h2>Patch</h2>
+    <div class="row">
+      <label for="romUpload">GBA ROM:</label>
+      <input id="romUpload" type="file" accept=".gba" />
+      <label for="bpsUpload">BPS patch (retail ROM only):</label>
+      <input id="bpsUpload" type="file" accept=".bps" />
+    </div>
+    <button id="btnPatch" onclick="patchRom()" disabled>Patch ROM</button>
+    <div id="patchStatus" class="status"></div>
+  </div>
+
+  <div id="spoilerLogContainer" class="output-panel" style="display:none;">
+    <h2>Spoiler Log</h2>
+    <pre id="spoilerLogOutput" class="output-box"></pre>
+  </div>
+
+  <div id="wayContainer" class="output-panel" style="display:none;">
+    <h2>Way of the Bandicoot</h2>
+    <p class="hint">The fewest items you need to beat Neo Cortex, and where they are.</p>
+    <pre id="wayOutput" class="output-box"></pre>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="logic.js"></script>
+  <script src="randomizer.js"></script>
+  <script src="patcher.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    let lastResult = null;
+
+    $("optBoss").addEventListener("change", () => {
+      $("customBoss").style.display = $("optBoss").value === "custom" ? "inline" : "none";
+    });
+
+    function readOptions() {
+      return {
+        seed: $("optSeed").value,
+        items: $("optItems").value,
+        keepColouredGems: $("optKeepGems").checked,
+        levelOrder: $("optLevelOrder").value,
+        bossCrystals: $("optBoss").value,
+        customBossCrystals: [0, 1, 2, 3].map(i => parseInt($("boss" + i).value, 10) || 0),
+        logic: {
+          worldPowers: $("optWorldPowers").checked,
+          relicsNeedTurboRun: $("optRelicTurbo").checked,
+          crateGemNeedsGemPath: $("optCrateGemPath").checked,
+        },
+      };
+    }
+
+    function generateSeed() {
+      const status = $("status");
+      CXSUI.setStatus(status, "Generating…");
+      try {
+        const r = CXS.generate(readOptions());
+        lastResult = r;
+        $("spoilerLogOutput").textContent = r.spoiler;
+        $("wayOutput").textContent = r.wayOfTheBandicoot.join("\n");
+        ["btnSpoiler", "btnJson", "btnPatch"].forEach(id => $(id).disabled = false);
+        CXSUI.setStatus(status, "Generation complete. Seed = " + r.seed + " (" + r.sweep.spheres.length + " spheres)", "ok");
+      } catch (e) {
+        console.error(e);
+        CXSUI.setStatus(status, "Error: " + e.message, "err");
+      }
+    }
+
+    function toggle(id) {
+      const el = $(id);
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function safeSeed() { return lastResult.seed.replace(/[^A-Za-z0-9_-]/g, "_"); }
+
+    function downloadSpoiler() {
+      CXS.download(new TextEncoder().encode(lastResult.spoiler), "CrashXS_Rando_" + safeSeed() + "_spoiler.txt", "text/plain");
+    }
+
+    function seedConfig() {
+      return { solo: true, bossCrystals: lastResult.cfg.bossCrystals, levelOrder: lastResult.cfg.levelOrder, placement: lastResult.placement };
+    }
+
+    function downloadJson() {
+      const json = JSON.stringify(CXS.toApConfigJson(seedConfig()), null, 1);
+      CXS.download(new TextEncoder().encode(json), "CrashXS_Rando_" + safeSeed() + ".json", "application/json");
+    }
+
+    function patchRom() {
+      if (!lastResult) { CXSUI.setStatus($("patchStatus"), "Generate a seed first.", "err"); return; }
+      CXSUI.patchAndDownload(seedConfig(), "CrashXS_Rando_" + safeSeed() + ".gba", $("patchStatus"));
+    }
+
+    CXSUI.wireRomInputs($("romUpload"), $("bpsUpload"), $("patchStatus"));
+  </script>
+</body>
+</html>

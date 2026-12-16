@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crash Bandicoot XS Rando - Manual Placement</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>Manual Item Placement</h1>
+  <p class="hint">Choose what every location gives, the level order and the boss thresholds, then patch.
+    Loading an Archipelago-build ROM fills the page from its table. · <a href="index.html">Randomizer</a></p>
+
+  <div class="controls">
+    <div class="row">
+      <label for="romUpload">GBA ROM:</label>
+      <input id="romUpload" type="file" accept=".gba" />
+      <label for="bpsUpload">BPS patch (retail ROM only):</label>
+      <input id="bpsUpload" type="file" accept=".bps" />
+    </div>
+    <div id="patchStatus" class="status"></div>
+    <button onclick="resetVanilla()">Reset to Vanilla</button>
+    <button onclick="checkLayout()">Check Layout</button>
+    <button onclick="patchRom()">Patch ROM With Manual Layout</button>
+    <div id="checkStatus" class="status"></div>
+    <div class="row">
+      <label><input id="optWorldPowers" type="checkbox" checked /> Levels need their world's powers</label>
+      <label><input id="optRelicTurbo" type="checkbox" checked /> Relics need Turbo Run</label>
+      <label><input id="optCrateGemPath" type="checkbox" checked /> Crate gems in gem-path levels need the gem</label>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h2>Boss crystals</h2>
+    <div class="row" id="bossRow"></div>
+    <h2>Level order</h2>
+    <table id="orderTable"></table>
+  </div>
+
+  <div class="controls">
+    <h2>Locations</h2>
+    <table>
+      <thead><tr><th>Level</th><th>Location</th><th>Id</th><th>Item</th></tr></thead>
+      <tbody id="locBody"></tbody>
+    </table>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="logic.js"></script>
+  <script src="randomizer.js"></script>
+  <script src="patcher.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const itemOptions = ITEM_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+    const levelOptions = LEVELS.slice(0, 20).map(l => `<option value="${l.id}">${l.name}</option>`).join("");
+
+    // Boss thresholds
+    $("bossRow").innerHTML = CXS.BOSS_NAMES.map((n, b) =>
+      `<label for="boss${b}">${n}:</label><input id="boss${b}" type="number" min="0" max="20" />`).join("");
+
+    // Level order: 4 worlds x 5 slots
+    let rows = "<tr><th>World</th><th>Entry 1</th><th>Entry 2</th><th>Entry 3</th><th>Entry 4</th><th>Entry 5</th></tr>";
+    for (let w = 0; w < 4; w++) {
+      rows += `<tr><td>${w + 1}</td>`;
+      for (let e = 0; e < 5; e++) rows += `<td><select id="slot${w * 5 + e}">${levelOptions}</select></td>`;
+      rows += "</tr>";
+    }
+    $("orderTable").innerHTML = rows;
+
+    // Locations, grouped by level
+    let body = "", lastLevel = -1;
+    for (const l of LOCATIONS.slice().sort((a, b) => CXS.locationInfo(a.id).level - CXS.locationInfo(b.id).level || a.id - b.id)) {
+      const lv = CXS.locationInfo(l.id).level;
+      if (lv !== lastLevel) { body += `<tr class="level-head"><td colspan="4">${LEVELS[lv].name}</td></tr>`; lastLevel = lv; }
+      body += `<tr><td></td><td>${l.name.replace(/^.*? - /, "")}</td><td>${l.id}</td>` +
+        `<td><select id="loc${l.id}">${itemOptions}</select></td></tr>`;
+    }
+    $("locBody").innerHTML = body;
+
+    function setLayout(bossCrystals, levelOrder, rewardOf) {
+      bossCrystals.forEach((v, b) => $("boss" + b).value = v);
+      levelOrder.forEach((v, s) => $("slot" + s).value = v);
+      LOCATIONS.forEach(l => $("loc" + l.id).value = rewardOf(l));
+    }
+
+    function resetVanilla() {
+      setLayout(CXS.DEFAULT_BOSS_CRYSTALS, CXS.VANILLA_LEVEL_ORDER, l => l.defaultItem);
+      CXSUI.setStatus($("checkStatus"), "");
+    }
+
+    function readLayout() {
+      const levelOrder = [...Array(20).keys()].map(s => parseInt($("slot" + s).value, 10));
+      const bossCrystals = [0, 1, 2, 3].map(b => Math.max(0, Math.min(255, parseInt($("boss" + b).value, 10) || 0)));
+      const placement = new Map(LOCATIONS.map(l => [l.id, parseInt($("loc" + l.id).value, 10)]));
+      const logic = {
+        worldPowers: $("optWorldPowers").checked,
+        relicsNeedTurboRun: $("optRelicTurbo").checked,
+        crateGemNeedsGemPath: $("optCrateGemPath").checked,
+      };
+      return { levelOrder, bossCrystals, placement, logic };
+    }
+
+    function checkLayout() {
+      const L = readLayout();
+      const el = $("checkStatus");
+      const dup = L.levelOrder.filter((v, i) => L.levelOrder.indexOf(v) !== i);
+      if (dup.length) {
+        CXSUI.setStatus(el, "The level order uses " + dup.map(CXS.levelName).join(", ") + " more than once.", "err");
+        return null;
+      }
+      const v = CXS.validate(L.placement, L);
+      const missing = LOCATIONS.filter(l => !v.sweep.collected.has(l.id)).map(l => l.name);
+      if (v.ok) CXSUI.setStatus(el, "Beatable: every location is reachable (" + v.sweep.spheres.length + " spheres).", "ok");
+      else if (v.sweep.goalSphere >= 0) CXSUI.setStatus(el, "Beatable, but " + missing.length + " locations can't be reached: " + missing.join(", "), "err");
+      else CXSUI.setStatus(el, "Not beatable with this logic: Neo Cortex can't be reached. Unreachable: " + missing.join(", "), "err");
+      return L;
+    }
+
+    function patchRom() {
+      const L = checkLayout();
+      if (!L) return;
+      CXSUI.patchAndDownload({ solo: true, bossCrystals: L.bossCrystals, levelOrder: L.levelOrder, placement: L.placement },
+        "CrashXS_Rando_manual.gba", $("patchStatus"));
+    }
+
+    CXSUI.wireRomInputs($("romUpload"), $("bpsUpload"), $("patchStatus"), rom => {
+      try {
+        const t = CXS.readTable(rom);
+        if (!t) return;
+        const order = t.levelOrder.map((v, s) => v > 19 ? s : v); // a slot over 19 shows its own level
+        setLayout(t.bossCrystals, order, l => t.rewards[l.id] <= 13 ? t.rewards[l.id] : 0);
+        CXSUI.setStatus($("checkStatus"), "Loaded the layout from the ROM's table (" + (t.solo ? "solo" : "Archipelago") + " mode).", "ok");
+      } catch (e) { CXSUI.setStatus($("checkStatus"), e.message, "err"); }
+    });
+
+    resetVanilla();
+  </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+:root {
+  --bg: #141210;
+  --panel: #1f1b17;
+  --border: #3d342b;
+  --text: #eee6dc;
+  --muted: #b3a593;
+  --accent: #ff8c1a;
+  --accent-hover: #e67600;
+  --ok: #6fd08c;
+  --err: #ff6b6b;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  max-width: 1100px;
+}
+
+h1 { margin-top: 0; color: var(--accent); }
+h2 { color: var(--accent); font-size: 1.1em; margin: 0 0 10px; }
+a { color: var(--accent); }
+
+.controls {
+  margin-bottom: 15px;
+  padding: 14px;
+  background: var(--panel);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-bottom: 10px; }
+.row label { color: var(--muted); }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+
+input[type=text], input[type=number], select {
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid #555;
+  background: #111;
+  color: var(--text);
+}
+input[type=number] { width: 52px; }
+
+button {
+  background: var(--accent);
+  border: none;
+  color: #111;
+  padding: 8px 14px;
+  margin: 0 8px 8px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover { background: var(--accent-hover); }
+button:disabled { background: #555; color: #999; cursor: default; }
+
+.output-panel {
+  margin-top: 20px;
+  padding: 15px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.output-box {
+  background: #111;
+  color: var(--text);
+  padding: 10px;
+  border-radius: 4px;
+  max-height: 480px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  margin: 0;
+}
+
+.status { margin: 8px 0; font-size: 14px; color: var(--muted); }
+.status.ok { color: var(--ok); }
+.status.err { color: var(--err); }
+
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+td, th { padding: 5px 6px; border-bottom: 1px solid #2c2620; text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+tr.level-head td { color: var(--accent); font-weight: 600; padding-top: 14px; }
