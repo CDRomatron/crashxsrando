@@ -28,7 +28,7 @@
       let what;
       try {
         what = C.findTable(f.bytes) >= 0 ? "Archipelago build (CXSAPCFG table found)"
-          : C.crc32(f.bytes) === C.RETAIL_EU_CRC32 ? "retail Europe ROM (needs the BPS patch)"
+          : C.crc32(f.bytes) === C.RETAIL_EU_CRC32 ? "retail Europe ROM (will be patched with the included Archipelago patch)"
           : "unrecognised ROM";
       } catch (e) { what = e.message; }
       setStatus(statusEl, "ROM loaded: " + f.name + " (" + f.bytes.length + " bytes) — " + what, "");

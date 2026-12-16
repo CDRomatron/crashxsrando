@@ -188,12 +188,12 @@
     if (crc === RETAIL_EU_CRC32) {
       const bps = userBps || await fetchBundledBps();
       if (!bps) {
-        throw new Error("This is the retail Europe ROM. It needs the decomp's BPS patch " +
-          "(dist/crashbandicootxs_archipelago.bps) to become the Archipelago build: load it in the BPS box.");
+        throw new Error("This is the retail Europe ROM, but the site's Archipelago patch (" + BPS_URL + ") " +
+          "could not be loaded. Serve the site over HTTP, or load the patch in the Custom BPS box.");
       }
       const out = applyBps(rom, bps);
       if (findTable(out) < 0) throw new Error("The BPS patch applied but the result has no CXSAPCFG table.");
-      return { rom: out, description: "Retail Europe ROM, patched with the Archipelago BPS." };
+      return { rom: out, description: "Retail Europe ROM, patched into the Archipelago build (" + (userBps ? "custom" : "included") + " BPS)." };
     }
     if (rom.length !== ROM_SIZE) {
       throw new Error("Unrecognised ROM (" + rom.length + " bytes, CRC32 " + hex32(crc) + "). Expected 8 MiB.");

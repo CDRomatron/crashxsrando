@@ -6,14 +6,21 @@ A browser-only randomizer for Crash Bandicoot XS (Crash Bandicoot: The Huge Adve
 
 ## What you need
 
-One of:
+A **retail Europe ROM** (CRC32 `CCFD654F`, SHA-1 `bdd061e1b5187c0528928ec0ddb6886b1de16970`).
 
-- **The Archipelago build of the decomp**: `make` on the `archipelago` branch writes `crashbandicootxs.gba`.
-- **A retail Europe ROM** (CRC32 `CCFD654F`) **and** the decomp's BPS patch
-  `dist/crashbandicootxs_archipelago.bps`. Load both. The page patches the retail ROM into the Archipelago build first.
-  If the site is hosted with `crashbandicootxs_archipelago.bps` next to `index.html`, the page fetches it on its own.
+The site includes the decomp's patch, `crashbandicootxs_archipelago.bps`. It holds only the Archipelago changes,
+relative to the retail ROM. The page applies it first, which gives the Archipelago build (CRC32 `6E94CA29`), and
+then writes the seed. An Archipelago build you made yourself with `make` on the `archipelago` branch also works,
+and is used as it is.
 
-Other regions aren't supported: the BPS patch only takes the Europe ROM.
+Other regions aren't supported: the patch only takes the Europe ROM.
+
+### Updating the included patch
+
+The patch comes from the decomp's `archipelago` branch (`dist/crashbandicootxs_archipelago.bps`, made from commit
+`c75e2480`). After the decomp changes, copy the new patch over `crashbandicootxs_archipelago.bps`. The randomizer finds
+the `CXSAPCFG` table by searching for it, so a new build needs no other change, unless the table's version changes.
+Update `AP_BUILD_CRC32` in `patcher.js` if you want the page to name the new build.
 
 ## How it works
 
@@ -84,11 +91,12 @@ Turn them off for harder seeds that may need tricks. The goal is Neo Cortex, and
 | `randomizer.js` | seeded RNG, level order, thresholds, assumed fill, spoiler, playthrough |
 | `patcher.js` | `CXSAPCFG` table, CRC32, BPS patcher |
 | `common.js` | ROM and BPS loading for both pages |
+| `crashbandicootxs_archipelago.bps` | the decomp's patch: retail Europe → Archipelago build |
 | `tests/run-tests.js` | `node tests/run-tests.js [patch.bps source target]` |
 
 ## Running locally
 
-The pages load several script files, so serve the folder over HTTP rather than opening it as a `file://` page:
+The pages load several script files and fetch the patch, so serve the folder over HTTP rather than opening it as a `file://` page:
 
 ```
 python -m http.server 8765

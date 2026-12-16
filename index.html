@@ -10,7 +10,7 @@
   <h1>Crash Bandicoot XS - Randomizer</h1>
   <p class="hint">Needs the Archipelago build of the
     <a href="https://github.com/CDRomatron/CrashBandicootXS-decomp/tree/archipelago">Crash Bandicoot XS decomp</a>,
-    or a retail <b>Europe</b> ROM with the decomp's BPS patch. Everything runs in your browser. ·
+    or a retail <b>Europe</b> ROM, which this site patches into the Archipelago build itself. Everything runs in your browser. ·
     <a href="manual.html">Manual placement</a></p>
 
   <div class="controls">
@@ -75,7 +75,7 @@
     <div class="row">
       <label for="romUpload">GBA ROM:</label>
       <input id="romUpload" type="file" accept=".gba" />
-      <label for="bpsUpload">BPS patch (retail ROM only):</label>
+      <label for="bpsUpload" title="Only needed to use a different patch from the one this site includes">Custom BPS patch (optional):</label>
       <input id="bpsUpload" type="file" accept=".bps" />
     </div>
     <button id="btnPatch" onclick="patchRom()" disabled>Patch ROM</button>
