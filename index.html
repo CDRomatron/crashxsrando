@@ -18,12 +18,12 @@
 			try {
 				RomPatcherWeb.initialize({
 					language: 'en', //default: en
-					requireValidation: false
+					inputMd5: 'b282e479e10aea057e762de7b9d4ca4b'
 				}, {
-					file: './my_patch.zip', //zip containing patches
-					name: 'Game (English v1.0)',
-					description: 'English fan translation for Game',
-					outputName: 'Game (English v1.0)', //patched ROM name
+					file: 'crashbandicootxs_solo_seeds.bps', //zip containing patches
+					name: 'crashxsrando',
+					description: 'Randomizer for Crash Bandicoot XS',
+					outputName: 'crashxsrando', //patched ROM name
 				});
 			} catch (err) {
 				var message = err.message;
