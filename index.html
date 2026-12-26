@@ -2,7 +2,7 @@
 <html translate="no">
 
 <head>
-	<title>Rom Patcher JS - Custom patcher template</title>
+	<title>Crash XS Randomizer</title>
 	<meta http-equiv="content-Type" content="text/html; charset=UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
 
@@ -35,17 +35,17 @@
 			}
 		});
 	</script>
+    <style>TD,TH {
+border:1px solid white;
+}</style>
 </head>
 
 <body style="font: 15px 'Open Sans', sans-serif; background-color: #31343a; color: #e4e4e6;">
 	<header style="text-align: center">
-		<h1>Rom Patcher JS</h1>
+		<h1>Crash XS Rando</h1>
 		<p>
-			This is a template that shows off Rom Patcher JS embeding capabilities. You can use this template to embed
-			Rom Patcher JS in your website.<br />
-			Take a look at the <a
-				href="https://github.com/marcrobledo/RomPatcher.js/blob/master/custom_patcher_template.html"
-				target="_blank">sourcecode</a> to see how it's done.
+			This project is a randomizer build off the decomp project of Crash Bandicoot XS for the GBA.<br />
+            You are able to patch a EU ROM below.
 		</p>
 	</header>
 
@@ -112,6 +112,120 @@
 		<a href="https://github.com/marcrobledo/RomPatcher.js" target="_blank"><img
 				src="rom-patcher-js/assets/powered_by_rom_patcher_js.png" loading="lazy" />Powered by Rom Patcher JS</a>
 	</div>
+
+    <div style="text-align: center">
+        <h2>Screenshots</h2>
+        <img src="img/crashxsrando.2026-12-26 22.12.29.png" />
+        <img src="img/crashxsrando.2026-12-26 22.12.51.png" />
+        <img src="img/crashxsrando.2026-12-26 22.13.25.png" />
+        <img src="img/crashxsrando.2026-12-26 22.16.40.png" />
+    </div>
+
+    <div style="text-align: center">
+        <h2>Changes</h2>
+        <p>After pressing new game, you are taken to a seed customize screen. <br><br>
+            You are able to see all items currently held in the level in the order Crystal, Box Gem, Extra Gem (If there is one), Sapphire Relic, Gold Relic, Platinum Relic.<br><br>
+            There are logic checks for item locations that would require power ups (listed later). Some of these are possible without, but are considered reasonable.
+        </p>
+
+        <h2>Logic Requirements</h2>
+        <p>For all water and blimp levels, there are no requirements for any of the locations<br><br>
+            For all platforming levels, the sapphire and gold relics are the same as the crystal. Platinum expects Turbo Shoes.<br><br>
+        </p>
+        <div><table style="margin: 0px auto; border: 1px solid white">
+            <tr>
+                <th>Level</th>
+                <th>Item</th>
+                <th>Requirement</th>
+            </tr>
+            <tr>
+                <td>3 - Temple of Boom</td>
+                <td>Gem Path Gem</td>
+                <td>Red Gem + Double Jump</td>
+            </tr>
+            <tr>
+                <td>6 - Snow Crash</td>
+                <td>Gem Path Gem</td>
+                <td>Blue Gem + Double Jump</td>
+            </tr>
+            <tr>
+                <td>8 - Just Hangin'</td>
+                <td>Box Gem & Gem Path Gem</td>
+                <td>Green Gem + Super Body Slam + Tornado Spin + Double Jump</td>
+            </tr>
+            <tr>
+                <td>10 - Ruined</td>
+                <td>Box Gem</td>
+                <td>Double Jump</td>
+            </tr>
+            <tr>
+                <td>10 - Ruined</td>
+                <td>Blue Gem</td>
+                <td>Tornado Spin + Double Jump</td>
+            </tr>
+            <tr>
+                <td>12 Ace of Space</td>
+                <td>Crystal</td>
+                <td>Double Jump</td>
+            </tr>
+            <tr>
+                <td>12 - Ace of Space</td>
+                <td>Box Gem & Gem Path Gem</td>
+                <td>Yellow Gem + Tornado Spin + Double Jump</td>
+            </tr>
+            <tr>
+                <td>14 - Down The Hole</td>
+                <td>Crystal</td>
+                <td>Double Jump</td>
+            </tr>
+            <tr>
+                <td>14 - Down The Hole</td>
+                <td>Box Gem</td>
+                <td>Super Body Slam + Double Jump</td>
+            </tr>
+            <tr>
+                <td>16 - Star To Finish</td>
+                <td>Crystal & Box Gem</td>
+                <td>Double Jump</td>
+            </tr>
+            <tr>
+                <td>16 - Star To Finish</td>
+                <td>Red Gem</td>
+                <td>Tornado Spin + Double Jump</td>
+            </tr>
+            <tr>
+                <td>19 - Drip, Drip, Drip</td>
+                <td>Crystal & Box Gem</td>
+                <td>Double Jump</td>
+            </tr>
+            <tr>
+                <td>20 - Final Countdown</td>
+                <td>Crystal & Box Gem</td>
+                <td>Double Jump</td>
+            </tr>
+            <tr>
+                <td>20 - Final Countdown</td>
+                <td>Yellow Gem</td>
+                <td>Tornado Spin + Double Jump</td>
+            </tr>
+        </table>
+        </div>
+
+        <h2>Archipelago Support</h2>
+        <p>Coming soon</p>
+
+        <h2>Acknowledgements</h2>
+        <p>
+            The Crash XS Decomp project by Almamu - <a href="https://github.com/Almamu/CrashBandicootXS-decomp">https://github.com/Almamu/CrashBandicootXS-decomp</a><br><br>
+            RomPatcherJS - <a href="https://github.com/marcrobledo/RomPatcher.js">https://github.com/marcrobledo/RomPatcher.js</a><br><br>
+            Repo for the mod - <a href="https://github.com/CDRomatron/CrashBandicootXS-decomp/tree/archipelago">https://github.com/CDRomatron/CrashBandicootXS-decomp/tree/archipelago</a>
+        </p>
+
+        <h2>AI Disclosure</h2>
+        <p>AI development tools where used throughout this project. All work was always overseen and approved by a human. All design decisions were made by a human.<br>
+        AI tools were used for converting some concepts from my inital draft in to compatible C code that could be compiled into the ROM.<br>
+        AI tools were not used for any custom graphics.</p>
+    </div>
 </body>
 
 </html>
